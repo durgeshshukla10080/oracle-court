@@ -1,0 +1,29 @@
+[
+  {
+    "rule": 6,
+    "call": "leaderboard([('amy', 1), ('Bob', 1)], 1)",
+    "args": "([('amy', 1), ('Bob', 1)], 1)",
+    "op": "==",
+    "expected": "[(1, 'Bob', 1), (1, 'amy', 1)]",
+    "note": "blind solver stub-a__2 disagreed",
+    "added_at": "2026-12-06 06:04:37"
+  },
+  {
+    "rule": 4,
+    "call": "leaderboard([('amy', 1), ('Bob', 2), ('bob', 2)], None)",
+    "args": "([('amy', 1), ('Bob', 2), ('bob', 2)], None)",
+    "op": "==",
+    "expected": "[(1, 'Bob', 2), (1, 'bob', 2), (3, 'amy', 1)]",
+    "note": "blind solver stub-b__1 disagreed",
+    "added_at": "2026-12-06 06:04:37"
+  },
+  {
+    "rule": 3,
+    "call": "leaderboard([('amy', 1), ('Bob', 1)], None)",
+    "args": "([('amy', 1), ('Bob', 1)], None)",
+    "op": "==",
+    "expected": "[(1, 'Bob', 1), (1, 'amy', 1)]",
+    "note": "blind solver stub-b__2 disagreed",
+    "added_at": "2026-12-06 06:04:37"
+  }
+]

@@ -1,0 +1,6 @@
+﻿node_modules/
+.next/
+.env
+__pycache__/
+*.pyc
+oracle_court/out/ledger.db

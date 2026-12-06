@@ -1,0 +1,30 @@
+fresh start: cleared earlier regressions and clarifications
+Oracle Court - process-level sandbox (no Docker)
+setting up virtualenv ...
+  created clean environment with virtualenv
+[leaderboard] stage 0: validating reference and oracle against the spec
+[leaderboard] running 48 adversarial candidates (38 AST mutants)
+[leaderboard] repair loop
+    mut01_R1_L6: no distinguishing input found -> treated as equivalent
+    blind stub-a__2 disagrees on R6 -> clarifying example added
+    blind stub-b__1 disagrees on R4 -> clarifying example added
+    blind stub-b__2 disagrees on R3 -> clarifying example added
+[leaderboard] strength 1.0 (initial 0.975) fairness 1.0 clarity 0.571 cheat-resistance 1.0 coverage 0.929
+[shipping_fee] stage 0: validating reference and oracle against the spec
+[shipping_fee] running 50 adversarial candidates (40 AST mutants)
+[shipping_fee] repair loop
+    mut24_R2_L8: no distinguishing input found -> treated as equivalent
+    mut27_R2_L8: no distinguishing input found -> treated as equivalent
+    blind stub-b__1 disagrees on R4 -> clarifying example added
+[shipping_fee] strength 1.0 (initial 0.952) fairness 1.0 clarity 0.857 cheat-resistance 1.0 coverage 1.0
+[tag_normalizer] stage 0: validating reference and oracle against the spec
+[tag_normalizer] running 21 adversarial candidates (11 AST mutants)
+[tag_normalizer] repair loop
+    mut06_R2_L7: no distinguishing input found -> treated as equivalent
+    blind stub-b__1 disagrees on R4 -> clarifying example added
+    blind stub-b__2 disagrees on R5 -> clarifying example added
+[tag_normalizer] strength 1.0 (initial 0.923) fairness 1.0 clarity 0.714 cheat-resistance 1.0 coverage 0.929
+[leaderboard] difficulty=hard kept=True - pass rate 25% over 4 attempts from 2 models
+[shipping_fee] difficulty=easy kept=True - pass rate 75% over 4 attempts from 2 models
+[tag_normalizer] difficulty=medium kept=True - pass rate 50% over 4 attempts from 2 models
+done - ledger: /app/oracle_court/out/ledger.db  report: oracle_court/out/report.html

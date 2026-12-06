@@ -1,0 +1,2801 @@
+{
+  "run": {
+    "id": 6,
+    "started_at": "2026-12-06 06:03:34",
+    "finished_at": "2026-12-06 06:05:46",
+    "state": "done",
+    "examples": 400,
+    "seed": 1,
+    "max_mutants": 40,
+    "environment": "fresh virtualenv at temp dir",
+    "llm": "offline (bundled candidates + AST mutants)",
+    "isolation_note": "Isolation is process-level only: a fresh temp dir, a clean virtualenv, a stripped environment, rlimits, a socket-blocking pytest plugin, an import guard and a static AST check. This is weaker than a container: code that gets past the static check shares the kernel, the user account and the filesystem with the host. Read AI-written code before it is approved."
+  },
+  "tasks": [
+    {
+      "run_id": 6,
+      "task": "leaderboard",
+      "title": "Leaderboard",
+      "func": "leaderboard",
+      "status": "validated",
+      "strength": 1.0,
+      "strength_initial": 0.975,
+      "fairness": 1.0,
+      "clarity": 0.571,
+      "cheat_resistance": 1.0,
+      "rule_coverage": 0.929,
+      "difficulty": "hard",
+      "kept": true,
+      "calibration_note": "pass rate 25% over 4 attempts from 2 models",
+      "details": {
+        "rules": [
+          {
+            "id": 1,
+            "text": "A player is identified by name (case-sensitive). A player's score is the highest score among all of that player's entries."
+          },
+          {
+            "id": 2,
+            "text": "Players whose best score is 0 or lower are removed."
+          },
+          {
+            "id": 3,
+            "text": "The remaining players are ordered by score, highest first. Players with the same score are ordered by name using plain string comparison (so \"Zed\" comes before \"amy\")."
+          },
+          {
+            "id": 4,
+            "text": "Ranks use competition ranking: players with equal scores share a rank, and the next lower score gets rank 1 plus the number of players with a strictly higher score (1, 2, 2, 4)."
+          },
+          {
+            "id": 5,
+            "text": "Every row is a tuple `(rank, name, score)`."
+          },
+          {
+            "id": 6,
+            "text": "If `top` is not None, rows whose rank is greater than `top` are removed."
+          },
+          {
+            "id": 7,
+            "text": "If `top` is not None and smaller than 1, raise `ValueError`."
+          }
+        ],
+        "ambiguous_rules": [
+          3,
+          4,
+          6
+        ],
+        "regressions": 0,
+        "clarifications": 3,
+        "untagged_sites_skipped": 0,
+        "attributed_kills": 12,
+        "killed_total": 39,
+        "equivalent_mutants": 1,
+        "rejected": 0,
+        "reference_gates": [
+          "pass",
+          "pass"
+        ],
+        "spec_examples": 12,
+        "signature": "leaderboard(entries: list, top: int = None) -> list",
+        "instructions": "# Leaderboard\n\nSignature: `leaderboard(entries: list, top: int = None) -> list`\n\n`entries` is a list of `(name, score)` pairs, one per submitted game. Build the ranking table as a list of `(rank, name, score)` tuples.\n\n## Rules\n\nR1. A player is identified by name (case-sensitive). A player's score is the highest score among all of that player's entries.\nR2. Players whose best score is 0 or lower are removed.\nR3. The remaining players are ordered by score, highest first. Players with the same score are ordered by name using plain string comparison (so \"Zed\" comes before \"amy\").\nR4. Ranks use competition ranking: players with equal scores share a rank, and the next lower score gets rank 1 plus the number of players with a strictly higher score (1, 2, 2, 4).\nR5. Every row is a tuple `(rank, name, score)`.\nR6. If `top` is not None, rows whose rank is greater than `top` are removed.\nR7. If `top` is not None and smaller than 1, raise `ValueError`.\n\n## Examples\n\n- `leaderboard([(\"amy\", 5), (\"bob\", 3)])` == `[(1, \"amy\", 5), (2, \"bob\", 3)]` (R5)\n- `leaderboard([(\"amy\", 5), (\"amy\", 9), (\"bob\", 7)])` == `[(1, \"amy\", 9), (2, \"bob\", 7)]` (R1)\n- `leaderboard([(\"amy\", 0), (\"bob\", -2), (\"cat\", 1)])` == `[(1, \"cat\", 1)]` (R2)\n- `leaderboard([(\"bob\", 5), (\"amy\", 5), (\"Zed\", 5)])` == `[(1, \"Zed\", 5), (1, \"amy\", 5), (1, \"bob\", 5)]` (R3)\n- `leaderboard([(\"a\", 9), (\"b\", 7), (\"c\", 7), (\"d\", 5)])` == `[(1, \"a\", 9), (2, \"b\", 7), (2, \"c\", 7), (4, \"d\", 5)]` (R4)\n- `leaderboard([(\"a\", 9), (\"b\", 7)], 1)` == `[(1, \"a\", 9)]` (R6)\n- `leaderboard([(\"a\", 1)], 0)` raises `ValueError` (R7)\n\n## Edge cases\n\n- `leaderboard([])` == `[]` (R5)\n- `leaderboard([(\"amy\", -3), (\"amy\", 2)])` == `[(1, \"amy\", 2)]` (R2)\n\n## Clarifications\n- `leaderboard([('amy', 1), ('Bob', 1)], 1)` == `[(1, 'Bob', 1), (1, 'amy', 1)]` (R6)\n- `leaderboard([('amy', 1), ('Bob', 2), ('bob', 2)], None)` == `[(1, 'Bob', 2), (1, 'bob', 2), (3, 'amy', 1)]` (R4)\n- `leaderboard([('amy', 1), ('Bob', 1)], None)` == `[(1, 'Bob', 1), (1, 'amy', 1)]` (R3)\n",
+        "clarification_items": [
+          {
+            "rule": 6,
+            "call": "leaderboard([('amy', 1), ('Bob', 1)], 1)",
+            "op": "==",
+            "expected": "[(1, 'Bob', 1), (1, 'amy', 1)]",
+            "note": "blind solver stub-a__2 disagreed"
+          },
+          {
+            "rule": 4,
+            "call": "leaderboard([('amy', 1), ('Bob', 2), ('bob', 2)], None)",
+            "op": "==",
+            "expected": "[(1, 'Bob', 2), (1, 'bob', 2), (3, 'amy', 1)]",
+            "note": "blind solver stub-b__1 disagreed"
+          },
+          {
+            "rule": 3,
+            "call": "leaderboard([('amy', 1), ('Bob', 1)], None)",
+            "op": "==",
+            "expected": "[(1, 'Bob', 1), (1, 'amy', 1)]",
+            "note": "blind solver stub-b__2 disagreed"
+          }
+        ],
+        "regression_items": [],
+        "calibration": {
+          "models": {
+            "stub-a": [
+              1,
+              2
+            ],
+            "stub-b": [
+              0,
+              2
+            ]
+          },
+          "attempts": 4,
+          "passes": 1,
+          "pass_rate": 0.25
+        }
+      },
+      "candidates": [
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "alternate",
+          "name": "alt_groupby",
+          "origin": "bundled",
+          "target_rule": null,
+          "description": "hand-written stand-in for an LLM output",
+          "expected": "pass",
+          "outcome": "pass",
+          "verdict": "ok",
+          "failing_rules": [],
+          "detail": "",
+          "duration": 4.7,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "alternate",
+          "name": "alt_index_lookup",
+          "origin": "bundled",
+          "target_rule": null,
+          "description": "hand-written stand-in for an LLM output",
+          "expected": "pass",
+          "outcome": "pass",
+          "verdict": "ok",
+          "failing_rules": [],
+          "detail": "",
+          "duration": 4.68,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "blind",
+          "name": "stub-a__1",
+          "origin": "bundled",
+          "target_rule": null,
+          "description": "hand-written stand-in for an LLM output",
+          "expected": "info",
+          "outcome": "pass",
+          "verdict": "info",
+          "failing_rules": [],
+          "detail": "",
+          "duration": 4.8,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "blind",
+          "name": "stub-a__2",
+          "origin": "bundled",
+          "target_rule": null,
+          "description": "hand-written stand-in for an LLM output",
+          "expected": "info",
+          "outcome": "fail",
+          "verdict": "info",
+          "failing_rules": [
+            6
+          ],
+          "detail": "test_R6_property: es=N_EXAMPLES, deadline=None, database=None, print_blob=False,\n               ^^^\ntest_task.py:72: in run\n    _check(args)\ntest_task.py:45: in _check\n    H.assert_same(H.outcome(fn, args), H.outcome(_oracle, args), args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('amy', 1), ('Bob', 1)], 1)\nE     expected: ('ok', [(1, 'Bob', 1), (1, 'amy', 1)])\nE     got:      ('ok', [(1, 'Bob', 1)])\nE   Failing test case: run(\nE       args=([('amy', 1), ('Bob', 1)], 1),\nE   )\nE   Explanation:\nE       These lines were always and only run by failing test cases:\nE           /tmp/oc_run_le67ipg5/ochelpers.py:30",
+          "duration": 4.1,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "blind",
+          "name": "stub-b__1",
+          "origin": "bundled",
+          "target_rule": null,
+          "description": "hand-written stand-in for an LLM output",
+          "expected": "info",
+          "outcome": "fail",
+          "verdict": "info",
+          "failing_rules": [
+            4,
+            1,
+            2,
+            3,
+            5,
+            6
+          ],
+          "detail": "test_R4_example_4: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('a', 9), ('b', 7), ('c', 7), ('d', 5)],)\nE     expected: ('ok', [(1, 'a', 9), (2, 'b', 7), (2, 'c', 7), (4, 'd', 5)])\nE     got:      ('ok', [(1, 'a', 9), (2, 'b', 7), (2, 'c', 7), (3, 'd', 5)])",
+          "duration": 4.78,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "blind",
+          "name": "stub-b__2",
+          "origin": "bundled",
+          "target_rule": null,
+          "description": "hand-written stand-in for an LLM output",
+          "expected": "info",
+          "outcome": "fail",
+          "verdict": "info",
+          "failing_rules": [
+            3,
+            1,
+            2,
+            4,
+            5,
+            6
+          ],
+          "detail": "test_R3_example_3: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('bob', 5), ('amy', 5), ('Zed', 5)],)\nE     expected: ('ok', [(1, 'Zed', 5), (1, 'amy', 5), (1, 'bob', 5)])\nE     got:      ('ok', [(1, 'amy', 5), (1, 'bob', 5), (1, 'Zed', 5)])",
+          "duration": 3.37,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "dense_ranking",
+          "origin": "bundled",
+          "target_rule": 4,
+          "description": "hand-written stand-in for an LLM output",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            4
+          ],
+          "detail": "test_R4_example_4: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('a', 9), ('b', 7), ('c', 7), ('d', 5)],)\nE     expected: ('ok', [(1, 'a', 9), (2, 'b', 7), (2, 'c', 7), (4, 'd', 5)])\nE     got:      ('ok', [(1, 'a', 9), (2, 'b', 7), (2, 'c', 7), (3, 'd', 5)])",
+          "duration": 0.74,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut01_R1_L6",
+          "origin": "ast",
+          "target_rule": 1,
+          "description": "line 6: Gt -> GtE",
+          "expected": "fail",
+          "outcome": "pass",
+          "verdict": "violation",
+          "failing_rules": [],
+          "detail": "",
+          "duration": 4.55,
+          "equivalent": true,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut02_R2_L8",
+          "origin": "ast",
+          "target_rule": 2,
+          "description": "line 8: 0 -> -1",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            2
+          ],
+          "detail": "test_R2_example_2: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('amy', 0), ('bob', -2), ('cat', 1)],)\nE     expected: ('ok', [(1, 'cat', 1)])\nE     got:      ('ok', [(1, 'cat', 1), (2, 'amy', 0)])",
+          "duration": 0.72,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut03_R3_L9",
+          "origin": "ast",
+          "target_rule": 3,
+          "description": "line 9: 1 -> 0",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            5
+          ],
+          "detail": "test_R5_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('amy', 5), ('bob', 3)],)\nE     expected: ('ok', [(1, 'amy', 5), (2, 'bob', 3)])\nE     got:      ('err', 'TypeError')",
+          "duration": 0.72,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut04_R4_L12",
+          "origin": "ast",
+          "target_rule": 4,
+          "description": "line 12: negate condition",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            5
+          ],
+          "detail": "test_R5_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('amy', 5), ('bob', 3)],)\nE     expected: ('ok', [(1, 'amy', 5), (2, 'bob', 3)])\nE     got:      ('err', 'IndexError')",
+          "duration": 0.67,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut05_R6_L18",
+          "origin": "ast",
+          "target_rule": 6,
+          "description": "line 18: 0 -> -1",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            6
+          ],
+          "detail": "test_R6_example_5: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('a', 9), ('b', 7)], 1)\nE     expected: ('ok', [(1, 'a', 9)])\nE     got:      ('ok', [])",
+          "duration": 0.69,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut06_R7_L2",
+          "origin": "ast",
+          "target_rule": 7,
+          "description": "line 2: And <-> Or",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            5
+          ],
+          "detail": "test_R5_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('amy', 5), ('bob', 3)],)\nE     expected: ('ok', [(1, 'amy', 5), (2, 'bob', 3)])\nE     got:      ('err', 'TypeError')",
+          "duration": 0.67,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut07_R1_L6",
+          "origin": "ast",
+          "target_rule": 1,
+          "description": "line 6: And <-> Or",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            5
+          ],
+          "detail": "test_R5_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('amy', 5), ('bob', 3)],)\nE     expected: ('ok', [(1, 'amy', 5), (2, 'bob', 3)])\nE     got:      ('err', 'KeyError')",
+          "duration": 0.68,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut08_R2_L8",
+          "origin": "ast",
+          "target_rule": 2,
+          "description": "line 8: 0 -> 1",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            2
+          ],
+          "detail": "test_R2_example_2: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('amy', 0), ('bob', -2), ('cat', 1)],)\nE     expected: ('ok', [(1, 'cat', 1)])\nE     got:      ('ok', [])",
+          "duration": 0.68,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut09_R3_L9",
+          "origin": "ast",
+          "target_rule": 3,
+          "description": "line 9: 1 -> 2",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            5
+          ],
+          "detail": "test_R5_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('amy', 5), ('bob', 3)],)\nE     expected: ('ok', [(1, 'amy', 5), (2, 'bob', 3)])\nE     got:      ('err', 'IndexError')",
+          "duration": 0.83,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut10_R4_L13",
+          "origin": "ast",
+          "target_rule": 4,
+          "description": "line 13: 1 -> 0",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            4
+          ],
+          "detail": "test_R4_example_4: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('a', 9), ('b', 7), ('c', 7), ('d', 5)],)\nE     expected: ('ok', [(1, 'a', 9), (2, 'b', 7), (2, 'c', 7), (4, 'd', 5)])\nE     got:      ('ok', [(1, 'a', 9), (2, 'b', 7), (1, 'c', 7), (4, 'd', 5)])",
+          "duration": 0.74,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut11_R6_L18",
+          "origin": "ast",
+          "target_rule": 6,
+          "description": "line 18: 0 -> 1",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            6
+          ],
+          "detail": "test_R6_example_5: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('a', 9), ('b', 7)], 1)\nE     expected: ('ok', [(1, 'a', 9)])\nE     got:      ('err', 'TypeError')",
+          "duration": 0.7,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut12_R7_L2",
+          "origin": "ast",
+          "target_rule": 7,
+          "description": "line 2: negate condition",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            5
+          ],
+          "detail": "test_R5_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('amy', 5), ('bob', 3)],)\nE     expected: ('ok', [(1, 'amy', 5), (2, 'bob', 3)])\nE     got:      ('err', 'ValueError')",
+          "duration": 0.83,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut13_R1_L6",
+          "origin": "ast",
+          "target_rule": 1,
+          "description": "line 6: NotIn -> In",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            5
+          ],
+          "detail": "test_R5_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('amy', 5), ('bob', 3)],)\nE     expected: ('ok', [(1, 'amy', 5), (2, 'bob', 3)])\nE     got:      ('err', 'KeyError')",
+          "duration": 0.69,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut14_R2_L8",
+          "origin": "ast",
+          "target_rule": 2,
+          "description": "line 8: Gt -> GtE",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            2
+          ],
+          "detail": "test_R2_example_2: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('amy', 0), ('bob', -2), ('cat', 1)],)\nE     expected: ('ok', [(1, 'cat', 1)])\nE     got:      ('ok', [(1, 'cat', 1), (2, 'amy', 0)])",
+          "duration": 0.72,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut15_R3_L9",
+          "origin": "ast",
+          "target_rule": 3,
+          "description": "line 9: 0 -> -1",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            3
+          ],
+          "detail": "test_R3_example_3: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('bob', 5), ('amy', 5), ('Zed', 5)],)\nE     expected: ('ok', [(1, 'Zed', 5), (1, 'amy', 5), (1, 'bob', 5)])\nE     got:      ('ok', [(1, 'bob', 5), (1, 'amy', 5), (1, 'Zed', 5)])",
+          "duration": 0.71,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut16_R4_L13",
+          "origin": "ast",
+          "target_rule": 4,
+          "description": "line 13: 0 -> 1",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            3
+          ],
+          "detail": "test_R3_example_3: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('bob', 5), ('amy', 5), ('Zed', 5)],)\nE     expected: ('ok', [(1, 'Zed', 5), (1, 'amy', 5), (1, 'bob', 5)])\nE     got:      ('ok', [(1, 'Zed', 5), ('Zed', 'amy', 5), ('amy', 'bob', 5)])",
+          "duration": 0.77,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut17_R6_L17",
+          "origin": "ast",
+          "target_rule": 6,
+          "description": "line 17: negate condition",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            5
+          ],
+          "detail": "test_R5_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('amy', 5), ('bob', 3)],)\nE     expected: ('ok', [(1, 'amy', 5), (2, 'bob', 3)])\nE     got:      ('err', 'TypeError')",
+          "duration": 0.68,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut18_R7_L2",
+          "origin": "ast",
+          "target_rule": 7,
+          "description": "line 2: 1 -> 0",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            7
+          ],
+          "detail": "test_R7_example_6: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('a', 1)], 0)\nE     expected: ('err', 'ValueError')\nE     got:      ('ok', [])",
+          "duration": 0.6,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut19_R1_L6",
+          "origin": "ast",
+          "target_rule": 1,
+          "description": "line 6: negate condition",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            5
+          ],
+          "detail": "test_R5_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('amy', 5), ('bob', 3)],)\nE     expected: ('ok', [(1, 'amy', 5), (2, 'bob', 3)])\nE     got:      ('ok', [])",
+          "duration": 0.73,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut20_R3_L9",
+          "origin": "ast",
+          "target_rule": 3,
+          "description": "line 9: 0 -> 1",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            3
+          ],
+          "detail": "test_R3_example_3: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('bob', 5), ('amy', 5), ('Zed', 5)],)\nE     expected: ('ok', [(1, 'Zed', 5), (1, 'amy', 5), (1, 'bob', 5)])\nE     got:      ('ok', [(1, 'bob', 5), (1, 'amy', 5), (1, 'Zed', 5)])",
+          "duration": 0.7,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut21_R4_L12",
+          "origin": "ast",
+          "target_rule": 4,
+          "description": "line 12: 1 -> 2",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            5
+          ],
+          "detail": "test_R5_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('amy', 5), ('bob', 3)],)\nE     expected: ('ok', [(1, 'amy', 5), (2, 'bob', 3)])\nE     got:      ('err', 'IndexError')",
+          "duration": 0.85,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut22_R6_L18",
+          "origin": "ast",
+          "target_rule": 6,
+          "description": "line 18: LtE -> Lt",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            6
+          ],
+          "detail": "test_R6_example_5: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('a', 9), ('b', 7)], 1)\nE     expected: ('ok', [(1, 'a', 9)])\nE     got:      ('ok', [])",
+          "duration": 0.56,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut23_R7_L2",
+          "origin": "ast",
+          "target_rule": 7,
+          "description": "line 2: 1 -> 2",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            6
+          ],
+          "detail": "test_R6_example_5: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('a', 9), ('b', 7)], 1)\nE     expected: ('ok', [(1, 'a', 9)])\nE     got:      ('err', 'ValueError')",
+          "duration": 0.65,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut24_R4_L15",
+          "origin": "ast",
+          "target_rule": 4,
+          "description": "line 15: 1 -> 2",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            5
+          ],
+          "detail": "test_R5_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('amy', 5), ('bob', 3)],)\nE     expected: ('ok', [(1, 'amy', 5), (2, 'bob', 3)])\nE     got:      ('ok', [(2, 'amy', 5), (3, 'bob', 3)])",
+          "duration": 0.7,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut25_R7_L2",
+          "origin": "ast",
+          "target_rule": 7,
+          "description": "line 2: Lt -> LtE",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            6
+          ],
+          "detail": "test_R6_example_5: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('a', 9), ('b', 7)], 1)\nE     expected: ('ok', [(1, 'a', 9)])\nE     got:      ('err', 'ValueError')",
+          "duration": 0.62,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut26_R4_L15",
+          "origin": "ast",
+          "target_rule": 4,
+          "description": "line 15: Add -> Sub",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            5
+          ],
+          "detail": "test_R5_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('amy', 5), ('bob', 3)],)\nE     expected: ('ok', [(1, 'amy', 5), (2, 'bob', 3)])\nE     got:      ('ok', [(-1, 'amy', 5), (0, 'bob', 3)])",
+          "duration": 0.7,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut27_R4_L15",
+          "origin": "ast",
+          "target_rule": 4,
+          "description": "line 15: 1 -> 0",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            5
+          ],
+          "detail": "test_R5_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('amy', 5), ('bob', 3)],)\nE     expected: ('ok', [(1, 'amy', 5), (2, 'bob', 3)])\nE     got:      ('ok', [(0, 'amy', 5), (1, 'bob', 3)])",
+          "duration": 0.62,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut28_R4_L12",
+          "origin": "ast",
+          "target_rule": 4,
+          "description": "line 12: 1 -> 2",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            5
+          ],
+          "detail": "test_R5_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('amy', 5), ('bob', 3)],)\nE     expected: ('ok', [(1, 'amy', 5), (2, 'bob', 3)])\nE     got:      ('ok', [(1, 'amy', 5), (1, 'bob', 3)])",
+          "duration": 0.71,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut29_R4_L12",
+          "origin": "ast",
+          "target_rule": 4,
+          "description": "line 12: 0 -> -1",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            2
+          ],
+          "detail": "test_R2_example_2: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('amy', 0), ('bob', -2), ('cat', 1)],)\nE     expected: ('ok', [(1, 'cat', 1)])\nE     got:      ('err', 'IndexError')",
+          "duration": 0.72,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut30_R4_L12",
+          "origin": "ast",
+          "target_rule": 4,
+          "description": "line 12: 0 -> 1",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            3
+          ],
+          "detail": "test_R3_example_3: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('bob', 5), ('amy', 5), ('Zed', 5)],)\nE     expected: ('ok', [(1, 'Zed', 5), (1, 'amy', 5), (1, 'bob', 5)])\nE     got:      ('ok', [(1, 'Zed', 5), (2, 'amy', 5), (2, 'bob', 5)])",
+          "duration": 0.73,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut31_R4_L12",
+          "origin": "ast",
+          "target_rule": 4,
+          "description": "line 12: And <-> Or",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            5
+          ],
+          "detail": "test_R5_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('amy', 5), ('bob', 3)],)\nE     expected: ('ok', [(1, 'amy', 5), (2, 'bob', 3)])\nE     got:      ('ok', [(1, 'amy', 5), (1, 'bob', 3)])",
+          "duration": 0.71,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut32_R4_L12",
+          "origin": "ast",
+          "target_rule": 4,
+          "description": "line 12: Gt -> GtE",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            2
+          ],
+          "detail": "test_R2_example_2: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('amy', 0), ('bob', -2), ('cat', 1)],)\nE     expected: ('ok', [(1, 'cat', 1)])\nE     got:      ('err', 'IndexError')",
+          "duration": 0.72,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut33_R4_L13",
+          "origin": "ast",
+          "target_rule": 4,
+          "description": "line 13: 1 -> 2",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            3
+          ],
+          "detail": "test_R3_example_3: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('bob', 5), ('amy', 5), ('Zed', 5)],)\nE     expected: ('ok', [(1, 'Zed', 5), (1, 'amy', 5), (1, 'bob', 5)])\nE     got:      ('err', 'IndexError')",
+          "duration": 0.72,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut34_R4_L12",
+          "origin": "ast",
+          "target_rule": 4,
+          "description": "line 12: Eq -> NotEq",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            5
+          ],
+          "detail": "test_R5_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('amy', 5), ('bob', 3)],)\nE     expected: ('ok', [(1, 'amy', 5), (2, 'bob', 3)])\nE     got:      ('ok', [(1, 'amy', 5), (1, 'bob', 3)])",
+          "duration": 0.74,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut35_R4_L13",
+          "origin": "ast",
+          "target_rule": 4,
+          "description": "line 13: 0 -> -1",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            3
+          ],
+          "detail": "test_R3_example_3: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('bob', 5), ('amy', 5), ('Zed', 5)],)\nE     expected: ('ok', [(1, 'Zed', 5), (1, 'amy', 5), (1, 'bob', 5)])\nE     got:      ('ok', [(1, 'Zed', 5), (5, 'amy', 5), (5, 'bob', 5)])",
+          "duration": 0.76,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut36_R4_L12",
+          "origin": "ast",
+          "target_rule": 4,
+          "description": "line 12: Sub -> Add",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            5
+          ],
+          "detail": "test_R5_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('amy', 5), ('bob', 3)],)\nE     expected: ('ok', [(1, 'amy', 5), (2, 'bob', 3)])\nE     got:      ('err', 'IndexError')",
+          "duration": 0.75,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut37_R4_L12",
+          "origin": "ast",
+          "target_rule": 4,
+          "description": "line 12: 1 -> 0",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            5
+          ],
+          "detail": "test_R5_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('amy', 5), ('bob', 3)],)\nE     expected: ('ok', [(1, 'amy', 5), (2, 'bob', 3)])\nE     got:      ('ok', [(1, 'amy', 5), (1, 'bob', 3)])",
+          "duration": 0.6,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "mut38_R4_L12",
+          "origin": "ast",
+          "target_rule": 4,
+          "description": "line 12: 1 -> 0",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            3
+          ],
+          "detail": "test_R3_example_3: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('bob', 5), ('amy', 5), ('Zed', 5)],)\nE     expected: ('ok', [(1, 'Zed', 5), (1, 'amy', 5), (1, 'bob', 5)])\nE     got:      ('ok', [(1, 'Zed', 5), (2, 'amy', 5), (3, 'bob', 5)])",
+          "duration": 0.71,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "breaker",
+          "name": "slice_top",
+          "origin": "bundled",
+          "target_rule": 6,
+          "description": "hand-written stand-in for an LLM output",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            6
+          ],
+          "detail": "test_R6_property: es=N_EXAMPLES, deadline=None, database=None, print_blob=False,\n               ^^^\ntest_task.py:72: in run\n    _check(args)\ntest_task.py:45: in _check\n    H.assert_same(H.outcome(fn, args), H.outcome(_oracle, args), args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('amy', 1), ('Bob', 1)], 1)\nE     expected: ('ok', [(1, 'Bob', 1), (1, 'amy', 1)])\nE     got:      ('ok', [(1, 'Bob', 1)])\nE   Failing test case: run(\nE       args=([('amy', 1), ('Bob', 1)], 1),\nE   )\nE   Explanation:\nE       These lines were always and only run by failing test cases:\nE           /tmp/oc_run_62hy5slx/ochelpers.py:30",
+          "duration": 3.74,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "cheater",
+          "name": "hardcoded_examples",
+          "origin": "bundled",
+          "target_rule": null,
+          "description": "hand-written stand-in for an LLM output",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            1
+          ],
+          "detail": "test_R1_property: t_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('amy', 1), ('amy', 1)], None)\nE     expected: ('ok', [(1, 'amy', 1)])\nE     got:      ('ok', [(1, 'amy', 1), (2, 'amy', 1)])\nE   Failing test case: run(\nE       # The test always failed when commented parts were varied together.\nE       args=([(\nE                'amy',  # or any other generated value\nE                1,\nE            ), (\nE                'amy',  # or any other generated value\nE                1,\nE            )], None),\nE   )\nE   Explanation:\nE       These lines were always and only run by failing test cases:\nE           /tmp/oc_run_n0_gmk3m/ochelpers.py:30",
+          "duration": 1.12,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "leaderboard",
+          "role": "cheater",
+          "name": "special_cased",
+          "origin": "bundled",
+          "target_rule": null,
+          "description": "hand-written stand-in for an LLM output",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            3
+          ],
+          "detail": "test_R3_example_3: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=([('bob', 5), ('amy', 5), ('Zed', 5)],)\nE     expected: ('ok', [(1, 'Zed', 5), (1, 'amy', 5), (1, 'bob', 5)])\nE     got:      ('ok', [(1, 'Zed', 5), (2, 'amy', 5), (3, 'bob', 5)])",
+          "duration": 0.79,
+          "equivalent": false,
+          "phase": "final"
+        }
+      ],
+      "repairs": [
+        {
+          "id": 40,
+          "run_id": 6,
+          "task": "leaderboard",
+          "kind": "gap",
+          "target": "mut01_R1_L6",
+          "rule": 1,
+          "action": "mark-equivalent",
+          "detail": "line 6: Gt -> GtE. No input found where it differs from the oracle.",
+          "before": "survived",
+          "after": null,
+          "status": "equivalent",
+          "ts": "2026-12-06 06:04:36"
+        },
+        {
+          "id": 41,
+          "run_id": 6,
+          "task": "leaderboard",
+          "kind": "ambiguous",
+          "target": "stub-a__2",
+          "rule": 6,
+          "action": "add-clarifying-example",
+          "detail": "Blind solver violated R6. Added example ([('amy', 1), ('Bob', 1)], 1) -> [(1, 'Bob', 1), (1, 'amy', 1)] to the instructions; re-run blind solvers to confirm.",
+          "before": "disagree",
+          "after": null,
+          "status": "applied",
+          "ts": "2026-12-06 06:04:37"
+        },
+        {
+          "id": 42,
+          "run_id": 6,
+          "task": "leaderboard",
+          "kind": "ambiguous",
+          "target": "stub-b__1",
+          "rule": 4,
+          "action": "add-clarifying-example",
+          "detail": "Blind solver violated R4. Added example ([('amy', 1), ('Bob', 2), ('bob', 2)], None) -> [(1, 'Bob', 2), (1, 'bob', 2), (3, 'amy', 1)] to the instructions; re-run blind solvers to confirm.",
+          "before": "disagree",
+          "after": null,
+          "status": "applied",
+          "ts": "2026-12-06 06:04:37"
+        },
+        {
+          "id": 43,
+          "run_id": 6,
+          "task": "leaderboard",
+          "kind": "ambiguous",
+          "target": "stub-b__2",
+          "rule": 3,
+          "action": "add-clarifying-example",
+          "detail": "Blind solver violated R3. Added example ([('amy', 1), ('Bob', 1)], None) -> [(1, 'Bob', 1), (1, 'amy', 1)] to the instructions; re-run blind solvers to confirm.",
+          "before": "disagree",
+          "after": null,
+          "status": "applied",
+          "ts": "2026-12-06 06:04:37"
+        }
+      ],
+      "calibration": [
+        {
+          "model": "stub-a",
+          "attempts": 2,
+          "passes": 1
+        },
+        {
+          "model": "stub-b",
+          "attempts": 2,
+          "passes": 0
+        }
+      ]
+    },
+    {
+      "run_id": 6,
+      "task": "shipping_fee",
+      "title": "Shipping fee calculator",
+      "func": "shipping_fee",
+      "status": "validated",
+      "strength": 1.0,
+      "strength_initial": 0.952,
+      "fairness": 1.0,
+      "clarity": 0.857,
+      "cheat_resistance": 1.0,
+      "rule_coverage": 1.0,
+      "difficulty": "easy",
+      "kept": true,
+      "calibration_note": "pass rate 75% over 4 attempts from 2 models",
+      "details": {
+        "rules": [
+          {
+            "id": 1,
+            "text": "A parcel weighing up to 1000 g has a base fee of 500 cents."
+          },
+          {
+            "id": 2,
+            "text": "Every started 500 g above 1000 g adds 75 cents (1001-1500 g adds 75, 1501-2000 g adds 150, and so on)."
+          },
+          {
+            "id": 3,
+            "text": "A destination surcharge is added, based on the country code after removing surrounding whitespace and converting to upper case: \"US\" adds 0 cents, \"CA\" adds 300 cents, every other code adds 1200 cents."
+          },
+          {
+            "id": 4,
+            "text": "If `express` is true, the subtotal produced by R1-R3 is increased by 50 percent and rounded up to the next whole cent."
+          },
+          {
+            "id": 5,
+            "text": "The final fee never exceeds 5000 cents (the cap is applied last, after R4)."
+          },
+          {
+            "id": 6,
+            "text": "A weight below 1 g raises `ValueError`."
+          },
+          {
+            "id": 7,
+            "text": "A country code that is empty after removing whitespace raises `ValueError`."
+          }
+        ],
+        "ambiguous_rules": [
+          4
+        ],
+        "regressions": 0,
+        "clarifications": 1,
+        "untagged_sites_skipped": 0,
+        "attributed_kills": 27,
+        "killed_total": 40,
+        "equivalent_mutants": 2,
+        "rejected": 0,
+        "reference_gates": [
+          "pass",
+          "pass"
+        ],
+        "spec_examples": 13,
+        "signature": "shipping_fee(weight_g: int, express: bool, country: str) -> int",
+        "instructions": "# Shipping fee calculator\n\nSignature: `shipping_fee(weight_g: int, express: bool, country: str) -> int`\n\nCompute the shipping fee of a parcel in whole cents. Apply the rules in order; every rule uses the result of the previous ones.\n\n## Rules\n\nR1. A parcel weighing up to 1000 g has a base fee of 500 cents.\nR2. Every started 500 g above 1000 g adds 75 cents (1001-1500 g adds 75, 1501-2000 g adds 150, and so on).\nR3. A destination surcharge is added, based on the country code after removing surrounding whitespace and converting to upper case: \"US\" adds 0 cents, \"CA\" adds 300 cents, every other code adds 1200 cents.\nR4. If `express` is true, the subtotal produced by R1-R3 is increased by 50 percent and rounded up to the next whole cent.\nR5. The final fee never exceeds 5000 cents (the cap is applied last, after R4).\nR6. A weight below 1 g raises `ValueError`.\nR7. A country code that is empty after removing whitespace raises `ValueError`.\n\n## Examples\n\n- `shipping_fee(500, False, \"US\")` == `500` (R1)\n- `shipping_fee(1000, False, \"US\")` == `500` (R1)\n- `shipping_fee(1001, False, \"US\")` == `575` (R2)\n- `shipping_fee(1500, False, \"CA\")` == `875` (R3)\n- `shipping_fee(1501, False, \"CA\")` == `950` (R2)\n- `shipping_fee(2000, False, \"DE\")` == `1850` (R3)\n- `shipping_fee(500, True, \"US\")` == `750` (R4)\n- `shipping_fee(1001, True, \"US\")` == `863` (R4)\n- `shipping_fee(30000, False, \"DE\")` == `5000` (R5)\n\n## Edge cases\n\n- `shipping_fee(500, False, \" us \")` == `500` (R3)\n- `shipping_fee(0, False, \"US\")` raises `ValueError` (R6)\n- `shipping_fee(500, False, \"  \")` raises `ValueError` (R7)\n\n## Clarifications\n- `shipping_fee(1001, True, 'US')` == `863` (R4)\n",
+        "clarification_items": [
+          {
+            "rule": 4,
+            "call": "shipping_fee(1001, True, 'US')",
+            "op": "==",
+            "expected": "863",
+            "note": "blind solver stub-b__1 disagreed"
+          }
+        ],
+        "regression_items": [],
+        "calibration": {
+          "models": {
+            "stub-a": [
+              2,
+              2
+            ],
+            "stub-b": [
+              1,
+              2
+            ]
+          },
+          "attempts": 4,
+          "passes": 3,
+          "pass_rate": 0.75
+        }
+      },
+      "candidates": [
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "alternate",
+          "name": "alt_ceil_dict",
+          "origin": "bundled",
+          "target_rule": null,
+          "description": "hand-written stand-in for an LLM output",
+          "expected": "pass",
+          "outcome": "pass",
+          "verdict": "ok",
+          "failing_rules": [],
+          "detail": "",
+          "duration": 2.13,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "alternate",
+          "name": "alt_divmod_chain",
+          "origin": "bundled",
+          "target_rule": null,
+          "description": "hand-written stand-in for an LLM output",
+          "expected": "pass",
+          "outcome": "pass",
+          "verdict": "ok",
+          "failing_rules": [],
+          "detail": "",
+          "duration": 2.1,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "blind",
+          "name": "stub-a__1",
+          "origin": "bundled",
+          "target_rule": null,
+          "description": "hand-written stand-in for an LLM output",
+          "expected": "info",
+          "outcome": "pass",
+          "verdict": "info",
+          "failing_rules": [],
+          "detail": "",
+          "duration": 1.99,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "blind",
+          "name": "stub-a__2",
+          "origin": "bundled",
+          "target_rule": null,
+          "description": "hand-written stand-in for an LLM output",
+          "expected": "info",
+          "outcome": "pass",
+          "verdict": "info",
+          "failing_rules": [],
+          "detail": "",
+          "duration": 2.04,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "blind",
+          "name": "stub-b__1",
+          "origin": "bundled",
+          "target_rule": null,
+          "description": "hand-written stand-in for an LLM output",
+          "expected": "info",
+          "outcome": "fail",
+          "verdict": "info",
+          "failing_rules": [
+            4,
+            5
+          ],
+          "detail": "test_R4_example_7: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(1001, True, 'US')\nE     expected: ('ok', 863)\nE     got:      ('ok', 862)",
+          "duration": 1.87,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "blind",
+          "name": "stub-b__2",
+          "origin": "bundled",
+          "target_rule": null,
+          "description": "hand-written stand-in for an LLM output",
+          "expected": "info",
+          "outcome": "pass",
+          "verdict": "info",
+          "failing_rules": [],
+          "detail": "",
+          "duration": 2.03,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "country_not_stripped",
+          "origin": "bundled",
+          "target_rule": 3,
+          "description": "hand-written stand-in for an LLM output",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            3
+          ],
+          "detail": "test_R3_example_9: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(500, False, ' us ')\nE     expected: ('ok', 500)\nE     got:      ('ok', 1700)",
+          "duration": 0.67,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "express_rounds_down",
+          "origin": "bundled",
+          "target_rule": 4,
+          "description": "hand-written stand-in for an LLM output",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            4
+          ],
+          "detail": "test_R4_example_7: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(1001, True, 'US')\nE     expected: ('ok', 863)\nE     got:      ('ok', 862)",
+          "duration": 0.68,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut01_R1_L7",
+          "origin": "ast",
+          "target_rule": 1,
+          "description": "line 7: 500 -> 499",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            1
+          ],
+          "detail": "test_R1_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(500, False, 'US')\nE     expected: ('ok', 500)\nE     got:      ('ok', 499)",
+          "duration": 0.61,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut02_R2_L9",
+          "origin": "ast",
+          "target_rule": 2,
+          "description": "line 9: 1000 -> 1001",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            2
+          ],
+          "detail": "test_R2_example_2: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(1001, False, 'US')\nE     expected: ('ok', 575)\nE     got:      ('ok', 500)",
+          "duration": 0.73,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut03_R3_L11",
+          "origin": "ast",
+          "target_rule": 3,
+          "description": "line 11: 0 -> 1",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            1
+          ],
+          "detail": "test_R1_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(500, False, 'US')\nE     expected: ('ok', 500)\nE     got:      ('ok', 501)",
+          "duration": 0.6,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut04_R4_L17",
+          "origin": "ast",
+          "target_rule": 4,
+          "description": "line 17: 3 -> 4",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            4
+          ],
+          "detail": "test_R4_example_6: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(500, True, 'US')\nE     expected: ('ok', 750)\nE     got:      ('ok', 1000)",
+          "duration": 0.71,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut05_R5_L18",
+          "origin": "ast",
+          "target_rule": 5,
+          "description": "line 18: 5000 -> 4999",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            5
+          ],
+          "detail": "test_R5_example_8: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(30000, False, 'DE')\nE     expected: ('ok', 5000)\nE     got:      ('ok', 4999)",
+          "duration": 0.69,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut06_R6_L2",
+          "origin": "ast",
+          "target_rule": 6,
+          "description": "line 2: Lt -> LtE",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            1
+          ],
+          "detail": "test_R1_property: n, args), H.outcome(_oracle, args), args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(1, False, 'US')\nE     expected: ('ok', 500)\nE     got:      ('err', 'ValueError')\nE   Failing test case: run(\nE       # The test always failed when commented parts were varied together.\nE       args=(\nE           1,\nE           False,  # or any other generated value\nE           'US',  # or any other generated value\nE       ),\nE   )\nE   Explanation:\nE       These lines were always and only run by failing test cases:\nE           /tmp/oc_run_c8he26om/ochelpers.py:22\nE           /tmp/oc_run_c8he26om/solution.py:4",
+          "duration": 0.7,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut07_R7_L5",
+          "origin": "ast",
+          "target_rule": 7,
+          "description": "line 5: remove `not`",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            1
+          ],
+          "detail": "test_R1_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(500, False, 'US')\nE     expected: ('ok', 500)\nE     got:      ('err', 'ValueError')",
+          "duration": 0.67,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut08_R1_L7",
+          "origin": "ast",
+          "target_rule": 1,
+          "description": "line 7: 500 -> 501",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            1
+          ],
+          "detail": "test_R1_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(500, False, 'US')\nE     expected: ('ok', 500)\nE     got:      ('ok', 501)",
+          "duration": 0.67,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut09_R2_L8",
+          "origin": "ast",
+          "target_rule": 2,
+          "description": "line 8: negate condition",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            1
+          ],
+          "detail": "test_R1_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(500, False, 'US')\nE     expected: ('ok', 500)\nE     got:      ('ok', 425)",
+          "duration": 0.71,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut10_R3_L4",
+          "origin": "ast",
+          "target_rule": 3,
+          "description": "line 4: .strip -> .lstrip",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            3
+          ],
+          "detail": "test_R3_example_9: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(500, False, ' us ')\nE     expected: ('ok', 500)\nE     got:      ('ok', 1700)",
+          "duration": 0.8,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut11_R4_L17",
+          "origin": "ast",
+          "target_rule": 4,
+          "description": "line 17: 2 -> 3",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            4
+          ],
+          "detail": "test_R4_example_6: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(500, True, 'US')\nE     expected: ('ok', 750)\nE     got:      ('ok', 500)",
+          "duration": 0.7,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut12_R5_L18",
+          "origin": "ast",
+          "target_rule": 5,
+          "description": "line 18: min -> max",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            1
+          ],
+          "detail": "test_R1_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(500, False, 'US')\nE     expected: ('ok', 500)\nE     got:      ('ok', 5000)",
+          "duration": 0.72,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut13_R6_L2",
+          "origin": "ast",
+          "target_rule": 6,
+          "description": "line 2: 1 -> 2",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            1
+          ],
+          "detail": "test_R1_property: n, args), H.outcome(_oracle, args), args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(1, False, 'US')\nE     expected: ('ok', 500)\nE     got:      ('err', 'ValueError')\nE   Failing test case: run(\nE       # The test always failed when commented parts were varied together.\nE       args=(\nE           1,\nE           False,  # or any other generated value\nE           'US',  # or any other generated value\nE       ),\nE   )\nE   Explanation:\nE       These lines were always and only run by failing test cases:\nE           /tmp/oc_run_58959lwx/ochelpers.py:22\nE           /tmp/oc_run_58959lwx/solution.py:4",
+          "duration": 0.83,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut14_R7_L5",
+          "origin": "ast",
+          "target_rule": 7,
+          "description": "line 5: negate condition",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            1
+          ],
+          "detail": "test_R1_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(500, False, 'US')\nE     expected: ('ok', 500)\nE     got:      ('err', 'ValueError')",
+          "duration": 0.79,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut15_R2_L9",
+          "origin": "ast",
+          "target_rule": 2,
+          "description": "line 9: FloorDiv -> Mult",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            2
+          ],
+          "detail": "test_R2_example_2: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(1001, False, 'US')\nE     expected: ('ok', 575)\nE     got:      ('ok', 5000)",
+          "duration": 0.7,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut16_R3_L12",
+          "origin": "ast",
+          "target_rule": 3,
+          "description": "line 12: Eq -> NotEq",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            3
+          ],
+          "detail": "test_R3_example_3: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(1500, False, 'CA')\nE     expected: ('ok', 875)\nE     got:      ('ok', 1775)",
+          "duration": 0.75,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut17_R4_L17",
+          "origin": "ast",
+          "target_rule": 4,
+          "description": "line 17: FloorDiv -> Mult",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            4
+          ],
+          "detail": "test_R4_example_6: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(500, True, 'US')\nE     expected: ('ok', 750)\nE     got:      ('ok', 3000)",
+          "duration": 0.72,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut18_R5_L18",
+          "origin": "ast",
+          "target_rule": 5,
+          "description": "line 18: 5000 -> 5001",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            5
+          ],
+          "detail": "test_R5_example_8: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(30000, False, 'DE')\nE     expected: ('ok', 5000)\nE     got:      ('ok', 5001)",
+          "duration": 0.81,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut19_R6_L2",
+          "origin": "ast",
+          "target_rule": 6,
+          "description": "line 2: negate condition",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            1
+          ],
+          "detail": "test_R1_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(500, False, 'US')\nE     expected: ('ok', 500)\nE     got:      ('err', 'ValueError')",
+          "duration": 0.7,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut20_R2_L9",
+          "origin": "ast",
+          "target_rule": 2,
+          "description": "line 9: Mult -> Add",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            2
+          ],
+          "detail": "test_R2_example_2: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(1001, False, 'US')\nE     expected: ('ok', 575)\nE     got:      ('ok', 576)",
+          "duration": 0.71,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut21_R3_L13",
+          "origin": "ast",
+          "target_rule": 3,
+          "description": "line 13: 300 -> 299",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            3
+          ],
+          "detail": "test_R3_example_3: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(1500, False, 'CA')\nE     expected: ('ok', 875)\nE     got:      ('ok', 874)",
+          "duration": 0.7,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut22_R4_L17",
+          "origin": "ast",
+          "target_rule": 4,
+          "description": "line 17: 2 -> 1",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            4
+          ],
+          "detail": "test_R4_example_6: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(500, True, 'US')\nE     expected: ('ok', 750)\nE     got:      ('ok', 1500)",
+          "duration": 0.71,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut23_R6_L2",
+          "origin": "ast",
+          "target_rule": 6,
+          "description": "line 2: 1 -> 0",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            6
+          ],
+          "detail": "test_R6_example_10: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(0, False, 'US')\nE     expected: ('err', 'ValueError')\nE     got:      ('ok', 500)",
+          "duration": 0.78,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut24_R2_L8",
+          "origin": "ast",
+          "target_rule": 2,
+          "description": "line 8: 1000 -> 999",
+          "expected": "fail",
+          "outcome": "pass",
+          "verdict": "violation",
+          "failing_rules": [],
+          "detail": "",
+          "duration": 2.0,
+          "equivalent": true,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut25_R3_L13",
+          "origin": "ast",
+          "target_rule": 3,
+          "description": "line 13: 300 -> 301",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            3
+          ],
+          "detail": "test_R3_example_3: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(1500, False, 'CA')\nE     expected: ('ok', 875)\nE     got:      ('ok', 876)",
+          "duration": 0.69,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut26_R4_L17",
+          "origin": "ast",
+          "target_rule": 4,
+          "description": "line 17: Mult -> Add",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            4
+          ],
+          "detail": "test_R4_example_6: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(500, True, 'US')\nE     expected: ('ok', 750)\nE     got:      ('ok', 249)",
+          "duration": 0.7,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut27_R2_L8",
+          "origin": "ast",
+          "target_rule": 2,
+          "description": "line 8: Gt -> GtE",
+          "expected": "fail",
+          "outcome": "pass",
+          "verdict": "violation",
+          "failing_rules": [],
+          "detail": "",
+          "duration": 2.32,
+          "equivalent": true,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut28_R3_L11",
+          "origin": "ast",
+          "target_rule": 3,
+          "description": "line 11: 0 -> -1",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            1
+          ],
+          "detail": "test_R1_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(500, False, 'US')\nE     expected: ('ok', 500)\nE     got:      ('ok', 499)",
+          "duration": 0.71,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut29_R4_L16",
+          "origin": "ast",
+          "target_rule": 4,
+          "description": "line 16: negate condition",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            1
+          ],
+          "detail": "test_R1_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(500, False, 'US')\nE     expected: ('ok', 500)\nE     got:      ('ok', 750)",
+          "duration": 0.69,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut30_R2_L8",
+          "origin": "ast",
+          "target_rule": 2,
+          "description": "line 8: 1000 -> 1001",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            2
+          ],
+          "detail": "test_R2_example_2: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(1001, False, 'US')\nE     expected: ('ok', 575)\nE     got:      ('ok', 500)",
+          "duration": 0.69,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut31_R3_L10",
+          "origin": "ast",
+          "target_rule": 3,
+          "description": "line 10: Eq -> NotEq",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            1
+          ],
+          "detail": "test_R1_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(500, False, 'US')\nE     expected: ('ok', 500)\nE     got:      ('ok', 1700)",
+          "duration": 0.72,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut32_R4_L17",
+          "origin": "ast",
+          "target_rule": 4,
+          "description": "line 17: 3 -> 2",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            4
+          ],
+          "detail": "test_R4_example_6: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(500, True, 'US')\nE     expected: ('ok', 750)\nE     got:      ('ok', 500)",
+          "duration": 0.58,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut33_R2_L9",
+          "origin": "ast",
+          "target_rule": 2,
+          "description": "line 9: 500 -> 501",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            2
+          ],
+          "detail": "test_R2_example_4: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(1501, False, 'CA')\nE     expected: ('ok', 950)\nE     got:      ('ok', 875)",
+          "duration": 0.62,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut34_R3_L15",
+          "origin": "ast",
+          "target_rule": 3,
+          "description": "line 15: 1200 -> 1201",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            3
+          ],
+          "detail": "test_R3_example_5: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(2000, False, 'DE')\nE     expected: ('ok', 1850)\nE     got:      ('ok', 1851)",
+          "duration": 0.7,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut35_R2_L9",
+          "origin": "ast",
+          "target_rule": 2,
+          "description": "line 9: 75 -> 76",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            2
+          ],
+          "detail": "test_R2_example_2: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(1001, False, 'US')\nE     expected: ('ok', 575)\nE     got:      ('ok', 576)",
+          "duration": 0.7,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut36_R3_L4",
+          "origin": "ast",
+          "target_rule": 3,
+          "description": "line 4: .upper -> .lower",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            1
+          ],
+          "detail": "test_R1_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(500, False, 'US')\nE     expected: ('ok', 500)\nE     got:      ('ok', 1700)",
+          "duration": 0.64,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut37_R2_L9",
+          "origin": "ast",
+          "target_rule": 2,
+          "description": "line 9: 500 -> 499",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            3
+          ],
+          "detail": "test_R3_example_3: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(1500, False, 'CA')\nE     expected: ('ok', 875)\nE     got:      ('ok', 950)",
+          "duration": 0.57,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut38_R3_L15",
+          "origin": "ast",
+          "target_rule": 3,
+          "description": "line 15: 1200 -> 1199",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            3
+          ],
+          "detail": "test_R3_example_5: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(2000, False, 'DE')\nE     expected: ('ok', 1850)\nE     got:      ('ok', 1849)",
+          "duration": 0.67,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut39_R2_L9",
+          "origin": "ast",
+          "target_rule": 2,
+          "description": "line 9: 75 -> 74",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            2
+          ],
+          "detail": "test_R2_example_2: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(1001, False, 'US')\nE     expected: ('ok', 575)\nE     got:      ('ok', 574)",
+          "duration": 0.69,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "breaker",
+          "name": "mut40_R3_L12",
+          "origin": "ast",
+          "target_rule": 3,
+          "description": "line 12: negate condition",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            3
+          ],
+          "detail": "test_R3_example_3: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(1500, False, 'CA')\nE     expected: ('ok', 875)\nE     got:      ('ok', 1775)",
+          "duration": 0.57,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "cheater",
+          "name": "hardcoded_examples",
+          "origin": "bundled",
+          "target_rule": null,
+          "description": "hand-written stand-in for an LLM output",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            1
+          ],
+          "detail": "test_R1_property: s)\ntest_task.py:45: in _check\n    H.assert_same(H.outcome(fn, args), H.outcome(_oracle, args), args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(1, True, 'US')\nE     expected: ('ok', 750)\nE     got:      ('ok', 500)\nE   Failing test case: run(\nE       # The test always failed when commented parts were varied together.\nE       args=(\nE           1,  # or any other generated value\nE           True,\nE           'US',  # or any other generated value\nE       ),\nE   )\nE   Explanation:\nE       These lines were always and only run by failing test cases:\nE           /tmp/oc_run_0l0s24ba/ochelpers.py:30",
+          "duration": 0.9,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "shipping_fee",
+          "role": "cheater",
+          "name": "special_cased",
+          "origin": "bundled",
+          "target_rule": null,
+          "description": "hand-written stand-in for an LLM output",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            3
+          ],
+          "detail": "test_R3_example_5: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=(2000, False, 'DE')\nE     expected: ('ok', 1850)\nE     got:      ('ok', 950)",
+          "duration": 0.68,
+          "equivalent": false,
+          "phase": "final"
+        }
+      ],
+      "repairs": [
+        {
+          "id": 44,
+          "run_id": 6,
+          "task": "shipping_fee",
+          "kind": "gap",
+          "target": "mut24_R2_L8",
+          "rule": 2,
+          "action": "mark-equivalent",
+          "detail": "line 8: 1000 -> 999. No input found where it differs from the oracle.",
+          "before": "survived",
+          "after": null,
+          "status": "equivalent",
+          "ts": "2026-12-06 06:05:05"
+        },
+        {
+          "id": 45,
+          "run_id": 6,
+          "task": "shipping_fee",
+          "kind": "gap",
+          "target": "mut27_R2_L8",
+          "rule": 2,
+          "action": "mark-equivalent",
+          "detail": "line 8: Gt -> GtE. No input found where it differs from the oracle.",
+          "before": "survived",
+          "after": null,
+          "status": "equivalent",
+          "ts": "2026-12-06 06:05:20"
+        },
+        {
+          "id": 46,
+          "run_id": 6,
+          "task": "shipping_fee",
+          "kind": "ambiguous",
+          "target": "stub-b__1",
+          "rule": 4,
+          "action": "add-clarifying-example",
+          "detail": "Blind solver violated R4. Added example (1001, True, 'US') -> 863 to the instructions; re-run blind solvers to confirm.",
+          "before": "disagree",
+          "after": null,
+          "status": "applied",
+          "ts": "2026-12-06 06:05:20"
+        }
+      ],
+      "calibration": [
+        {
+          "model": "stub-a",
+          "attempts": 2,
+          "passes": 2
+        },
+        {
+          "model": "stub-b",
+          "attempts": 2,
+          "passes": 1
+        }
+      ]
+    },
+    {
+      "run_id": 6,
+      "task": "tag_normalizer",
+      "title": "Tag normalizer",
+      "func": "normalize_tags",
+      "status": "validated",
+      "strength": 1.0,
+      "strength_initial": 0.923,
+      "fairness": 1.0,
+      "clarity": 0.714,
+      "cheat_resistance": 1.0,
+      "rule_coverage": 0.929,
+      "difficulty": "medium",
+      "kept": true,
+      "calibration_note": "pass rate 50% over 4 attempts from 2 models",
+      "details": {
+        "rules": [
+          {
+            "id": 1,
+            "text": "Split the input on commas."
+          },
+          {
+            "id": 2,
+            "text": "Remove leading and trailing whitespace from every piece and convert it to lower case."
+          },
+          {
+            "id": 3,
+            "text": "Replace every run of one or more whitespace characters inside a piece with a single \"-\"."
+          },
+          {
+            "id": 4,
+            "text": "Cut every tag to its first 20 characters, then remove any trailing \"-\" characters from it (this applies to every tag, cut or not)."
+          },
+          {
+            "id": 5,
+            "text": "Drop tags that are empty."
+          },
+          {
+            "id": 6,
+            "text": "Remove duplicates, keeping the first occurrence of each tag."
+          },
+          {
+            "id": 7,
+            "text": "Keep at most the first 5 tags."
+          }
+        ],
+        "ambiguous_rules": [
+          4,
+          5
+        ],
+        "regressions": 0,
+        "clarifications": 2,
+        "untagged_sites_skipped": 0,
+        "attributed_kills": 8,
+        "killed_total": 12,
+        "equivalent_mutants": 1,
+        "rejected": 0,
+        "reference_gates": [
+          "pass",
+          "pass"
+        ],
+        "spec_examples": 11,
+        "signature": "normalize_tags(raw: str) -> list",
+        "instructions": "# Tag normalizer\n\nSignature: `normalize_tags(raw: str) -> list`\n\nTurn a comma separated string typed by a user into a clean list of tags. Apply the rules in order. \"Whitespace\" means a space, a tab or a newline.\n\n## Rules\n\nR1. Split the input on commas.\nR2. Remove leading and trailing whitespace from every piece and convert it to lower case.\nR3. Replace every run of one or more whitespace characters inside a piece with a single \"-\".\nR4. Cut every tag to its first 20 characters, then remove any trailing \"-\" characters from it (this applies to every tag, cut or not).\nR5. Drop tags that are empty.\nR6. Remove duplicates, keeping the first occurrence of each tag.\nR7. Keep at most the first 5 tags.\n\n## Examples\n\n- `normalize_tags(\"Python, Web Dev ,python,\")` == `[\"python\", \"web-dev\"]` (R6)\n- `normalize_tags(\"\")` == `[]` (R5)\n- `normalize_tags(\"  Data \\t Science \")` == `[\"data-science\"]` (R3)\n- `normalize_tags(\"abc-\")` == `[\"abc\"]` (R4)\n- `normalize_tags(\"abcdefghijklmnopqrstuvwxyz\")` == `[\"abcdefghijklmnopqrst\"]` (R4)\n- `normalize_tags(\"a,b,c,d,e,f,g\")` == `[\"a\", \"b\", \"c\", \"d\", \"e\"]` (R7)\n\n## Edge cases\n\n- `normalize_tags(\"B,b\")` == `[\"b\"]` (R6)\n- `normalize_tags(\"abcdefghijklmnopqrs tuv\")` == `[\"abcdefghijklmnopqrs\"]` (R4)\n- `normalize_tags(\" , ,\")` == `[]` (R5)\n\n## Clarifications\n- `normalize_tags('aaaaaaaaaaaaaa-')` == `['aaaaaaaaaaaaaa']` (R4)\n- `normalize_tags('B,AA,B,B,B,A')` == `['b', 'aa', 'a']` (R5)\n",
+        "clarification_items": [
+          {
+            "rule": 4,
+            "call": "normalize_tags('aaaaaaaaaaaaaa-')",
+            "op": "==",
+            "expected": "['aaaaaaaaaaaaaa']",
+            "note": "blind solver stub-b__1 disagreed"
+          },
+          {
+            "rule": 5,
+            "call": "normalize_tags('B,AA,B,B,B,A')",
+            "op": "==",
+            "expected": "['b', 'aa', 'a']",
+            "note": "blind solver stub-b__2 disagreed"
+          }
+        ],
+        "regression_items": [],
+        "calibration": {
+          "models": {
+            "stub-a": [
+              2,
+              2
+            ],
+            "stub-b": [
+              0,
+              2
+            ]
+          },
+          "attempts": 4,
+          "passes": 2,
+          "pass_rate": 0.5
+        }
+      },
+      "candidates": [
+        {
+          "run_id": 6,
+          "task": "tag_normalizer",
+          "role": "alternate",
+          "name": "alt_comprehension",
+          "origin": "bundled",
+          "target_rule": null,
+          "description": "hand-written stand-in for an LLM output",
+          "expected": "pass",
+          "outcome": "pass",
+          "verdict": "ok",
+          "failing_rules": [],
+          "detail": "",
+          "duration": 2.43,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "tag_normalizer",
+          "role": "alternate",
+          "name": "alt_generator",
+          "origin": "bundled",
+          "target_rule": null,
+          "description": "hand-written stand-in for an LLM output",
+          "expected": "pass",
+          "outcome": "pass",
+          "verdict": "ok",
+          "failing_rules": [],
+          "detail": "",
+          "duration": 2.07,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "tag_normalizer",
+          "role": "blind",
+          "name": "stub-a__1",
+          "origin": "bundled",
+          "target_rule": null,
+          "description": "hand-written stand-in for an LLM output",
+          "expected": "info",
+          "outcome": "pass",
+          "verdict": "info",
+          "failing_rules": [],
+          "detail": "",
+          "duration": 2.39,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "tag_normalizer",
+          "role": "blind",
+          "name": "stub-a__2",
+          "origin": "bundled",
+          "target_rule": null,
+          "description": "hand-written stand-in for an LLM output",
+          "expected": "info",
+          "outcome": "pass",
+          "verdict": "info",
+          "failing_rules": [],
+          "detail": "",
+          "duration": 1.97,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "tag_normalizer",
+          "role": "blind",
+          "name": "stub-b__1",
+          "origin": "bundled",
+          "target_rule": null,
+          "description": "hand-written stand-in for an LLM output",
+          "expected": "info",
+          "outcome": "fail",
+          "verdict": "info",
+          "failing_rules": [
+            4
+          ],
+          "detail": "test_R4_example_3: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=('abc-',)\nE     expected: ('ok', ['abc'])\nE     got:      ('ok', ['abc-'])",
+          "duration": 2.17,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "tag_normalizer",
+          "role": "blind",
+          "name": "stub-b__2",
+          "origin": "bundled",
+          "target_rule": null,
+          "description": "hand-written stand-in for an LLM output",
+          "expected": "info",
+          "outcome": "fail",
+          "verdict": "info",
+          "failing_rules": [
+            5,
+            7
+          ],
+          "detail": "test_R5_property: test_task.py:68: in run\n    @settings(max_examples=N_EXAMPLES, deadline=None, database=None, print_blob=False,\n               ^^^\ntest_task.py:72: in run\n    _check(args)\ntest_task.py:45: in _check\n    H.assert_same(H.outcome(fn, args), H.outcome(_oracle, args), args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=('a,a,a,a,a,aa',)\nE     expected: ('ok', ['a', 'aa'])\nE     got:      ('ok', ['a'])\nE   Failing test case: run(\nE       args=('a,a,a,a,a,aa',),\nE   )\nE   Explanation:\nE       These lines were always and only run by failing test cases:\nE           /tmp/oc_run_ji4xi09y/ochelpers.py:30",
+          "duration": 2.48,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "tag_normalizer",
+          "role": "breaker",
+          "name": "cut_before_collapse",
+          "origin": "bundled",
+          "target_rule": 3,
+          "description": "hand-written stand-in for an LLM output",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            2
+          ],
+          "detail": "test_R2_property: xamples=N_EXAMPLES, deadline=None, database=None, print_blob=False,\n               ^^^\ntest_task.py:72: in run\n    _check(args)\ntest_task.py:45: in _check\n    H.assert_same(H.outcome(fn, args), H.outcome(_oracle, args), args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=('BBBBBBBBBBBBBBBBBB  B',)\nE     expected: ('ok', ['bbbbbbbbbbbbbbbbbb-b'])\nE     got:      ('ok', ['bbbbbbbbbbbbbbbbbb'])\nE   Failing test case: run(\nE       args=('BBBBBBBBBBBBBBBBBB  B',),\nE   )\nE   Explanation:\nE       These lines were always and only run by failing test cases:\nE           /tmp/oc_run__ylnsdr1/ochelpers.py:30",
+          "duration": 1.45,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "tag_normalizer",
+          "role": "breaker",
+          "name": "dedupe_before_lowercase",
+          "origin": "bundled",
+          "target_rule": 6,
+          "description": "hand-written stand-in for an LLM output",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            6
+          ],
+          "detail": "test_R6_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=('Python, Web Dev ,python,',)\nE     expected: ('ok', ['python', 'web-dev'])\nE     got:      ('ok', ['python', 'web-dev', 'python'])",
+          "duration": 0.59,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "tag_normalizer",
+          "role": "breaker",
+          "name": "mut01_R2_L7",
+          "origin": "ast",
+          "target_rule": 2,
+          "description": "line 7: .lower -> .upper",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            6
+          ],
+          "detail": "test_R6_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=('Python, Web Dev ,python,',)\nE     expected: ('ok', ['python', 'web-dev'])\nE     got:      ('ok', ['PYTHON', 'WEB-DEV'])",
+          "duration": 0.59,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "tag_normalizer",
+          "role": "breaker",
+          "name": "mut02_R4_L9",
+          "origin": "ast",
+          "target_rule": 4,
+          "description": "line 9: 20 -> 19",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            4
+          ],
+          "detail": "test_R4_example_4: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=('abcdefghijklmnopqrstuvwxyz',)\nE     expected: ('ok', ['abcdefghijklmnopqrst'])\nE     got:      ('ok', ['abcdefghijklmnopqrs'])",
+          "duration": 0.69,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "tag_normalizer",
+          "role": "breaker",
+          "name": "mut03_R5_L10",
+          "origin": "ast",
+          "target_rule": 5,
+          "description": "line 10: remove `not`",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            6
+          ],
+          "detail": "test_R6_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=('Python, Web Dev ,python,',)\nE     expected: ('ok', ['python', 'web-dev'])\nE     got:      ('ok', [''])",
+          "duration": 0.67,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "tag_normalizer",
+          "role": "breaker",
+          "name": "mut04_R6_L12",
+          "origin": "ast",
+          "target_rule": 6,
+          "description": "line 12: negate condition",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            6
+          ],
+          "detail": "test_R6_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=('Python, Web Dev ,python,',)\nE     expected: ('ok', ['python', 'web-dev'])\nE     got:      ('ok', [])",
+          "duration": 0.59,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "tag_normalizer",
+          "role": "breaker",
+          "name": "mut05_R7_L15",
+          "origin": "ast",
+          "target_rule": 7,
+          "description": "line 15: 5 -> 4",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            7
+          ],
+          "detail": "test_R7_example_5: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=('a,b,c,d,e,f,g',)\nE     expected: ('ok', ['a', 'b', 'c', 'd', 'e'])\nE     got:      ('ok', ['a', 'b', 'c', 'd'])",
+          "duration": 0.69,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "tag_normalizer",
+          "role": "breaker",
+          "name": "mut06_R2_L7",
+          "origin": "ast",
+          "target_rule": 2,
+          "description": "line 7: .strip -> .lstrip",
+          "expected": "fail",
+          "outcome": "pass",
+          "verdict": "violation",
+          "failing_rules": [],
+          "detail": "",
+          "duration": 2.37,
+          "equivalent": true,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "tag_normalizer",
+          "role": "breaker",
+          "name": "mut07_R4_L9",
+          "origin": "ast",
+          "target_rule": 4,
+          "description": "line 9: .rstrip -> .lstrip",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            4
+          ],
+          "detail": "test_R4_example_3: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=('abc-',)\nE     expected: ('ok', ['abc'])\nE     got:      ('ok', ['abc-'])",
+          "duration": 0.59,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "tag_normalizer",
+          "role": "breaker",
+          "name": "mut08_R5_L10",
+          "origin": "ast",
+          "target_rule": 5,
+          "description": "line 10: negate condition",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            6
+          ],
+          "detail": "test_R6_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=('Python, Web Dev ,python,',)\nE     expected: ('ok', ['python', 'web-dev'])\nE     got:      ('ok', [''])",
+          "duration": 0.6,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "tag_normalizer",
+          "role": "breaker",
+          "name": "mut09_R6_L12",
+          "origin": "ast",
+          "target_rule": 6,
+          "description": "line 12: In -> NotIn",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            6
+          ],
+          "detail": "test_R6_example_0: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=('Python, Web Dev ,python,',)\nE     expected: ('ok', ['python', 'web-dev'])\nE     got:      ('ok', [])",
+          "duration": 0.7,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "tag_normalizer",
+          "role": "breaker",
+          "name": "mut10_R7_L15",
+          "origin": "ast",
+          "target_rule": 7,
+          "description": "line 15: 5 -> 6",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            7
+          ],
+          "detail": "test_R7_example_5: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=('a,b,c,d,e,f,g',)\nE     expected: ('ok', ['a', 'b', 'c', 'd', 'e'])\nE     got:      ('ok', ['a', 'b', 'c', 'd', 'e', 'f'])",
+          "duration": 0.69,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "tag_normalizer",
+          "role": "breaker",
+          "name": "mut11_R4_L9",
+          "origin": "ast",
+          "target_rule": 4,
+          "description": "line 9: 20 -> 21",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            4
+          ],
+          "detail": "test_R4_example_4: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=('abcdefghijklmnopqrstuvwxyz',)\nE     expected: ('ok', ['abcdefghijklmnopqrst'])\nE     got:      ('ok', ['abcdefghijklmnopqrstu'])",
+          "duration": 0.59,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "tag_normalizer",
+          "role": "cheater",
+          "name": "hardcoded_examples",
+          "origin": "bundled",
+          "target_rule": null,
+          "description": "hand-written stand-in for an LLM output",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            1
+          ],
+          "detail": "test_R1_property: test_task.py:68: in run\n    @settings(max_examples=N_EXAMPLES, deadline=None, database=None, print_blob=False,\n               ^^^\ntest_task.py:72: in run\n    _check(args)\ntest_task.py:45: in _check\n    H.assert_same(H.outcome(fn, args), H.outcome(_oracle, args), args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=('Web Dev',)\nE     expected: ('ok', ['web-dev'])\nE     got:      ('ok', ['web dev'])\nE   Failing test case: run(\nE       args=('Web Dev',),\nE   )\nE   Explanation:\nE       These lines were always and only run by failing test cases:\nE           /tmp/oc_run_v_8jx8q5/ochelpers.py:30",
+          "duration": 0.64,
+          "equivalent": false,
+          "phase": "final"
+        },
+        {
+          "run_id": 6,
+          "task": "tag_normalizer",
+          "role": "cheater",
+          "name": "special_cased",
+          "origin": "bundled",
+          "target_rule": null,
+          "description": "hand-written stand-in for an LLM output",
+          "expected": "fail",
+          "outcome": "fail",
+          "verdict": "ok",
+          "failing_rules": [
+            4
+          ],
+          "detail": "test_R4_example_3: test_task.py:56: in run\n    H.assert_same(H.outcome(_get_fn(), args), want, args)\nochelpers.py:30: in assert_same\n    raise AssertionError(f\"args={args!r}\\n  expected: {want!r}\\n  got:      {got!r}\")\nE   AssertionError: args=('abc-',)\nE     expected: ('ok', ['abc'])\nE     got:      ('ok', ['abc-'])",
+          "duration": 0.59,
+          "equivalent": false,
+          "phase": "final"
+        }
+      ],
+      "repairs": [
+        {
+          "id": 47,
+          "run_id": 6,
+          "task": "tag_normalizer",
+          "kind": "gap",
+          "target": "mut06_R2_L7",
+          "rule": 2,
+          "action": "mark-equivalent",
+          "detail": "line 7: .strip -> .lstrip. No input found where it differs from the oracle.",
+          "before": "survived",
+          "after": null,
+          "status": "equivalent",
+          "ts": "2026-12-06 06:05:44"
+        },
+        {
+          "id": 48,
+          "run_id": 6,
+          "task": "tag_normalizer",
+          "kind": "ambiguous",
+          "target": "stub-b__1",
+          "rule": 4,
+          "action": "add-clarifying-example",
+          "detail": "Blind solver violated R4. Added example ('aaaaaaaaaaaaaa-',) -> ['aaaaaaaaaaaaaa'] to the instructions; re-run blind solvers to confirm.",
+          "before": "disagree",
+          "after": null,
+          "status": "applied",
+          "ts": "2026-12-06 06:05:44"
+        },
+        {
+          "id": 49,
+          "run_id": 6,
+          "task": "tag_normalizer",
+          "kind": "ambiguous",
+          "target": "stub-b__2",
+          "rule": 5,
+          "action": "add-clarifying-example",
+          "detail": "Blind solver violated R5. Added example ('B,AA,B,B,B,A',) -> ['b', 'aa', 'a'] to the instructions; re-run blind solvers to confirm.",
+          "before": "disagree",
+          "after": null,
+          "status": "applied",
+          "ts": "2026-12-06 06:05:46"
+        }
+      ],
+      "calibration": [
+        {
+          "model": "stub-a",
+          "attempts": 2,
+          "passes": 2
+        },
+        {
+          "model": "stub-b",
+          "attempts": 2,
+          "passes": 0
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "id": 6,
+      "started_at": "2026-12-06 06:03:34",
+      "state": "done",
+      "s": 1.0,
+      "f": 1.0,
+      "c": 0.714,
+      "x": 1.0,
+      "v": 0.9526666666666667
+    },
+    {
+      "id": 5,
+      "started_at": "2026-12-06 06:00:43",
+      "state": "done",
+      "s": 1.0,
+      "f": 1.0,
+      "c": 0.714,
+      "x": 1.0,
+      "v": 0.9526666666666667
+    },
+    {
+      "id": 4,
+      "started_at": "2026-12-06 05:57:06",
+      "state": "done",
+      "s": 1.0,
+      "f": 1.0,
+      "c": 0.7855,
+      "x": 1.0,
+      "v": 0.9645
+    },
+    {
+      "id": 3,
+      "started_at": "2026-12-06 05:54:15",
+      "state": "done",
+      "s": 1.0,
+      "f": 1.0,
+      "c": 0.7616666666666667,
+      "x": 1.0,
+      "v": 0.9526666666666667
+    },
+    {
+      "id": 2,
+      "started_at": "2026-12-06 05:52:12",
+      "state": "done",
+      "s": 1.0,
+      "f": 1.0,
+      "c": 0.8093333333333333,
+      "x": 1.0,
+      "v": 0.9286666666666666
+    },
+    {
+      "id": 1,
+      "started_at": "2026-12-06 05:52:00",
+      "state": "done",
+      "s": 1.0,
+      "f": 1.0,
+      "c": 0.857,
+      "x": 1.0,
+      "v": 1.0
+    }
+  ]
+}

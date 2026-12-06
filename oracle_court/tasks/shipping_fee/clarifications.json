@@ -1,0 +1,11 @@
+[
+  {
+    "rule": 4,
+    "call": "shipping_fee(1001, True, 'US')",
+    "args": "(1001, True, 'US')",
+    "op": "==",
+    "expected": "863",
+    "note": "blind solver stub-b__1 disagreed",
+    "added_at": "2026-12-06 06:05:20"
+  }
+]

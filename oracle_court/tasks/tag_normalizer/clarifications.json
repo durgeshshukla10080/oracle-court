@@ -1,0 +1,20 @@
+[
+  {
+    "rule": 4,
+    "call": "normalize_tags('aaaaaaaaaaaaaa-')",
+    "args": "('aaaaaaaaaaaaaa-',)",
+    "op": "==",
+    "expected": "['aaaaaaaaaaaaaa']",
+    "note": "blind solver stub-b__1 disagreed",
+    "added_at": "2026-12-06 06:05:44"
+  },
+  {
+    "rule": 5,
+    "call": "normalize_tags('B,AA,B,B,B,A')",
+    "args": "('B,AA,B,B,B,A',)",
+    "op": "==",
+    "expected": "['b', 'aa', 'a']",
+    "note": "blind solver stub-b__2 disagreed",
+    "added_at": "2026-12-06 06:05:46"
+  }
+]
